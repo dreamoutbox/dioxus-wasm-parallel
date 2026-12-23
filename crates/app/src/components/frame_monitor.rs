@@ -90,6 +90,13 @@ pub fn FrameMonitor(
     } else {
         "metric-value"
     };
+    let runner_class = if snapshot.last_gap_ms > FREEZE_THRESHOLD_MS {
+        "anim-runner frozen"
+    } else {
+        "anim-runner"
+    };
+    // Drive position from requestAnimationFrame ticks so the bar physically stalls during a JS freeze.
+    let runner_left_pct = runner_position_pct(snapshot.tick);
 
     rsx! {
         section { class: "monitor-card",
@@ -118,7 +125,7 @@ pub fn FrameMonitor(
             }
 
             div { class: "anim-track",
-                div { class: "anim-runner" }
+                div { class: "{runner_class}", style: "left: {runner_left_pct:.2}%;" }
             }
 
             div { class: "monitor-actions",
@@ -147,6 +154,20 @@ pub fn FrameMonitor(
             }
         }
     }
+}
+
+fn runner_position_pct(tick: u64) -> f64 {
+    const HALF_CYCLE_TICKS: u64 = 60;
+    const FULL_CYCLE_TICKS: u64 = HALF_CYCLE_TICKS * 2;
+    const MAX_LEFT_PCT: f64 = 92.0;
+
+    let phase = tick % FULL_CYCLE_TICKS;
+    let step = if phase <= HALF_CYCLE_TICKS {
+        phase
+    } else {
+        FULL_CYCLE_TICKS - phase
+    };
+    (step as f64 / HALF_CYCLE_TICKS as f64) * MAX_LEFT_PCT
 }
 
 fn frame_status_badge(snapshot: &FrameMetrics) -> (&'static str, &'static str) {

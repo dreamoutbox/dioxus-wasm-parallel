@@ -53,7 +53,7 @@ pub fn App() -> Element {
 
     let frame_metrics = use_signal(FrameMetrics::default);
     let click_count = use_signal(|| 0_u32);
-    let mut preset = use_signal(|| WorkloadPreset::Medium);
+    let mut preset = use_signal(|| WorkloadPreset::Ultra);
     let mut chunk_count = use_signal(|| DEFAULT_CHUNK_COUNT);
     let mut endpoint = use_signal(|| HttpbinEndpoint::Get);
     let mut base_url = use_signal(|| HttpbinRequest::DEFAULT_BASE_URL.to_owned());

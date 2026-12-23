@@ -214,22 +214,17 @@ body {
   position: absolute;
   top: 1px;
   left: 0;
-  width: 56px;
+  width: 8%;
+  min-width: 40px;
   height: 8px;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
-  animation: sweep-runner 1.6s ease-in-out infinite alternate;
-  will-change: transform;
 }
 
-@keyframes sweep-runner {
-  from {
-    transform: translateX(2px);
-  }
-  to {
-    transform: translateX(calc(100cqw - 58px));
-  }
+.anim-runner.frozen {
+  background: linear-gradient(90deg, #dc2626, #f87171);
+  box-shadow: 0 0 12px rgba(248, 113, 113, 0.7);
 }
 
 .monitor-actions {
