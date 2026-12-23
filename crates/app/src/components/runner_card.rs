@@ -41,9 +41,9 @@ pub fn RunnerCard(
         "badge badge-ok"
     };
     let sab_label = if kind.requires_sab() {
-        "SAB required"
+        "SharedArrayBuffer required"
     } else {
-        "No SAB"
+        "No SharedArrayBuffer"
     };
     let core_badge_class = if kind.supports_multicore() {
         "badge badge-ok"

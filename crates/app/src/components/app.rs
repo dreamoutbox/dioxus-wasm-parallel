@@ -143,9 +143,9 @@ pub fn App() -> Element {
         "badge badge-err"
     };
     let isolation_label = if cross_origin_isolated {
-        "crossOriginIsolated: true (SAB enabled)"
+        "crossOriginIsolated: true (SharedArrayBuffer enabled)"
     } else {
-        "crossOriginIsolated: false (SAB unavailable)"
+        "crossOriginIsolated: false (SharedArrayBuffer unavailable)"
     };
 
     rsx! {
@@ -342,7 +342,7 @@ fn init_workers(
                     }
                     Ok(Err(err)) => {
                         state.ready = false;
-                        state.ready_label = "SAB unavailable".to_owned();
+                        state.ready_label = "SharedArrayBuffer unavailable".to_owned();
                         state.compute_status = TaskStatus::Error(err);
                     }
                     Err(_) => {

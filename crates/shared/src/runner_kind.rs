@@ -60,7 +60,7 @@ impl RunnerKind {
     pub const fn transport_label(self) -> &'static str {
         match self {
             Self::MainThread => "Direct call",
-            Self::Rayon => "SAB + JSON RPC",
+            Self::Rayon => "SharedArrayBuffer + JSON RPC",
             Self::WasmWorker => "postMessage (postcard)",
             Self::GlooWorker => "postMessage (postcard)",
         }
