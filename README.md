@@ -66,9 +66,48 @@ PORT=3000 ./scripts/serve.sh
 
 Open `http://127.0.0.1:8080` and confirm the header displays `crossOriginIsolated: true (SharedArrayBuffer enabled)` and all three worker cards show ready. Click **Run Compute (Blocks UI)** on **Main Thread** with the default **Ultra** preset to observe the indicator bar freeze, then run **Run All 3 Workers: Compute** to verify the UI stays responsive while matching the exact same prime count and checksum.
 
-## Deployment Note
+## Deployment (Cloudflare Pages)
 
-`scripts/build.sh` copies `web/_headers` to `dist/_headers` for hosts such as Cloudflare Pages that apply custom response headers from `_headers`, enabling `SharedArrayBuffer` for `wasm-bindgen-rayon`. On hosts without custom header support, `wasmworker` and `gloo-worker` continue to work normally while `wasm-bindgen-rayon` reports that cross-origin isolation is unavailable.
+`scripts/build.sh` copies `web/_headers` to `dist/_headers`, which Cloudflare Pages applies automatically:
+
+- `Cross-Origin-Opener-Policy: same-origin`
+- `Cross-Origin-Embedder-Policy: require-corp`
+- `Cross-Origin-Resource-Policy: same-origin`
+- `Cache-Control: public, max-age=0, must-revalidate` on `/pkg/*` and `/web/*` so unhashed `.js` and `.wasm` pairs stay in sync across deployments
+
+These headers enable `SharedArrayBuffer` for `wasm-bindgen-rayon`. On hosts without custom header support, `wasmworker` and `gloo-worker` continue to work normally while `wasm-bindgen-rayon` reports that cross-origin isolation is unavailable.
+
+### Option A: Git-Connected Builds
+
+Configure the project in the Cloudflare Pages dashboard (matching `wrangler.toml`):
+
+- **Build command:** `./scripts/cf-build.sh`
+- **Build output directory:** `dist`
+
+`scripts/cf-build.sh` installs `rustup` (if missing), stable `wasm32-unknown-unknown`, nightly `rust-src` + `wasm32-unknown-unknown`, and `wasm-bindgen-cli 0.2.129`, then runs `scripts/build.sh`.
+
+### Option B: Direct CLI Deploy
+
+```sh
+# Build dist/ and deploy via wrangler (uses pnpm dlx wrangler if not installed)
+./scripts/cf-deploy.sh
+
+# Override the Cloudflare Pages project name or skip rebuilding
+CF_PAGES_PROJECT=my-project ./scripts/cf-deploy.sh --skip-build
+
+# Preview dist/ locally with Cloudflare Pages header parsing
+pnpm dlx wrangler pages dev dist
+```
+
+### Option C: GitHub Actions
+
+`.github/workflows/deploy-cloudflare-pages.yml` builds with `./scripts/cf-build.sh` and deploys `dist/` on every push to `main` (or manual `workflow_dispatch`).
+
+Configure these in your GitHub repository under **Settings -> Secrets and variables -> Actions**:
+
+- **Secret `CLOUDFLARE_API_TOKEN`**: API token with **Cloudflare Pages: Edit** permission
+- **Secret `CLOUDFLARE_ACCOUNT_ID`**: Your Cloudflare account ID
+- **Variable `CF_PAGES_PROJECT`** (optional): Cloudflare Pages project name (defaults to `dioxus-wasm-parallel`)
 
 ## What Is SharedArrayBuffer?
 
