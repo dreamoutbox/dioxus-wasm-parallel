@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dioxus WASM Parallelism Demo</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/web/styles.css" />
+  </head>
+  <body>
+    <div id="main"></div>
+    <script type="module">
+      import init, { start_app } from "/pkg/app/app.js";
+
+      await init();
+      start_app();
+    </script>
+  </body>
+</html>
