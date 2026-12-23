@@ -100,57 +100,59 @@ pub fn FrameMonitor(
 
     rsx! {
         section { class: "monitor-card",
-            div { class: "monitor-header",
-                span { class: "metric-label", "Main Thread Responsiveness Monitor" }
-                span { class: "{status_class}", "{status_label}" }
-            }
+            div { class: "monitor-bar",
+                div { class: "monitor-title",
+                    span { class: "metric-label", "Main Thread" }
+                    span { class: "{status_class}", "{status_label}" }
+                }
 
-            div { class: "monitor-grid",
-                div { class: "monitor-metric",
-                    span { class: "metric-label", "FPS" }
-                    span { class: "metric-value", "{snapshot.fps:.0}" }
+                div { class: "monitor-metrics",
+                    span { class: "metric-item",
+                        "FPS: "
+                        strong { class: "metric-value", "{snapshot.fps:.0}" }
+                    }
+                    span { class: "metric-item",
+                        "Last: "
+                        strong { class: "{gap_value_class}", "{snapshot.last_gap_ms:.1} ms" }
+                    }
+                    span { class: "metric-item",
+                        "Peak: "
+                        strong { class: "{peak_value_class}", "{snapshot.peak_gap_ms:.1} ms" }
+                    }
+                    span { class: "metric-item",
+                        "Freezes: "
+                        strong { class: "{freeze_value_class}", "{snapshot.freeze_count}" }
+                    }
                 }
-                div { class: "monitor-metric",
-                    span { class: "metric-label", "Last Gap" }
-                    span { class: "{gap_value_class}", "{snapshot.last_gap_ms:.1} ms" }
-                }
-                div { class: "monitor-metric",
-                    span { class: "metric-label", "Peak Gap" }
-                    span { class: "{peak_value_class}", "{snapshot.peak_gap_ms:.1} ms" }
-                }
-                div { class: "monitor-metric",
-                    span { class: "metric-label", "Freezes (>100ms)" }
-                    span { class: "{freeze_value_class}", "{snapshot.freeze_count}" }
+
+                div { class: "monitor-actions",
+                    button {
+                        class: "btn btn-secondary",
+                        onclick: move |_| {
+                            let next = click_count.peek().saturating_add(1);
+                            click_count.set(next);
+                        },
+                        "Click test ({clicks})"
+                    }
+                    button {
+                        class: "btn btn-secondary",
+                        onclick: move |_| {
+                            let current = *metrics.peek();
+                            metrics.set(FrameMetrics {
+                                fps: current.fps,
+                                last_gap_ms: 0.0,
+                                peak_gap_ms: 0.0,
+                                freeze_count: 0,
+                                tick: current.tick,
+                            });
+                        },
+                        "Reset"
+                    }
                 }
             }
 
             div { class: "anim-track",
                 div { class: "{runner_class}", style: "left: {runner_left_pct:.2}%;" }
-            }
-
-            div { class: "monitor-actions",
-                button {
-                    class: "btn btn-secondary",
-                    onclick: move |_| {
-                        let next = click_count.peek().saturating_add(1);
-                        click_count.set(next);
-                    },
-                    "Test UI Responsiveness (clicks: {clicks})"
-                }
-                button {
-                    class: "btn btn-secondary",
-                    onclick: move |_| {
-                        let current = *metrics.peek();
-                        metrics.set(FrameMetrics {
-                            fps: current.fps,
-                            last_gap_ms: 0.0,
-                            peak_gap_ms: 0.0,
-                            freeze_count: 0,
-                            tick: current.tick,
-                        });
-                    },
-                    "Reset Peak Freeze"
-                }
             }
         }
     }
@@ -173,7 +175,8 @@ fn runner_position_pct(tick: u64) -> f64 {
 fn frame_status_badge(snapshot: &FrameMetrics) -> (&'static str, &'static str) {
     if snapshot.last_gap_ms > FREEZE_THRESHOLD_MS {
         ("badge badge-err", "UI Frozen")
-    } else if snapshot.last_gap_ms > JANK_THRESHOLD_MS || snapshot.peak_gap_ms > FREEZE_THRESHOLD_MS {
+    } else if snapshot.last_gap_ms > JANK_THRESHOLD_MS || snapshot.peak_gap_ms > FREEZE_THRESHOLD_MS
+    {
         ("badge badge-warn", "Freeze recorded")
     } else {
         ("badge badge-ok", "Smooth")
